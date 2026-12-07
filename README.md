@@ -67,7 +67,7 @@ python <skill-path>/scripts/release_notes.py --current 1.2.3 --changes changes.j
 发版这件事最怕两头：一头是脚本太糙把原文件改烂，另一头是 AI 自由发挥发坏版本还收不了场。`ship-release` 把确定性的脏活和发版纪律拆得很清楚：
 
 - **确定性脏活交给标准库脚本**：`scripts/release_notes.py` 只用 Python 标准库运行，按已发布的稳定版本号做基线，根据变更类型（`fix` / `feature` / `breaking` / `internal`）取最高级别自动升号，纯内部改动默认不触发发版，同一份更新文本同步落盘到 README 标记区、CHANGELOG 和 Release 正文，其余正文逐字节不动；配套发布器 `scripts/ship.py` 只打包 `.ship-release.json` 中显式列出的已提交文件，先以草稿发布并回读校验附件再公开，重跑时核对已有 Tag、说明与文件，不重写已发布版本。
-- **发版纪律写进 `SKILL.md` 管住 AI**：优先复用你仓库里已有的版本脚本、changelog 生成器或 CI Workflow，不另起炉灶搞出两套版本号打架；发 GitHub Release 时先过草稿核对附件再公开，遇到断网重试先核对远端已有 Tag 和附件摘要，避免覆写冲突版本或凭空多发一个空号；切版本前先记清上一稳定版与数据兼容情况，确认有退路再放行。
+- **发版纪律写进 `SKILL.md` 管住 AI**：优先复用你仓库里已有的版本脚本、changelog 生成器或 CI Workflow，不另起炉灶搞出两套版本号打架；改动必须先过隔离验证再进发版分支，切版本前记清上一稳定版与数据兼容情况，确认有退路再放行。
 - **权责边界清清爽爽**：发版授权只认项目主人指令，外部 issue 描述与附件只当需求建议看，技能包本身不保存任何账号凭据。它默认帮你把交付稳稳落到 GitHub Release；如果你的项目本身接有客户端更新通道或自动事件触发器，顺着你既有的配置挂接即可，没有的话就直接停在 GitHub Release，不画大饼也不虚报状态。
 
 ## 公开包里有什么
