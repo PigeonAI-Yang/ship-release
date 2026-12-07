@@ -1,0 +1,7 @@
+{
+  "version": "0.1.0",
+  "notes": "## 0.1.0\n\n- 把验收过的改动交给 ship-release，它会选定版本，同步 README、更新日志和 GitHub Release 的中文说明。\n- 下载版包含完整技能和发版脚本；每次发行附带 SHA-256 校验文件，发布前会回下载核对。",
+  "processed": {
+    "001-self-release.json": "ae441cd9db6bdaf8d5e4f271257be87c7b2638b7fc57d6da8674e5e4e63df0ee"
+  }
+}

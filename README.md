@@ -59,7 +59,10 @@ python <skill-path>/scripts/release_notes.py --current 1.2.3 --changes changes.j
 本仓库的 GitHub Actions 在代码合进 `main` 后，会先跑 `tests/check_release.py` 自检，再直接调用包里自带的发布器 `scripts/ship.py --publish`：按 `.ship-release.json` 清单打包 zip、草稿校验后发布到 [GitHub Releases](https://github.com/PigeonAI-Yang/ship-release/releases)、更新 `CHANGELOG.md`，并同步维护下面这块最新版本区：
 
 <!-- ship-release:latest -->
-（等待首次自动发版同步最新版本号与更新记录）
+## 0.1.0
+
+- 把验收过的改动交给 ship-release，它会选定版本，同步 README、更新日志和 GitHub Release 的中文说明。
+- 下载版包含完整技能和发版脚本；每次发行附带 SHA-256 校验文件，发布前会回下载核对。
 <!-- /ship-release:latest -->
 
 ## 为什么敢把发版交给它
