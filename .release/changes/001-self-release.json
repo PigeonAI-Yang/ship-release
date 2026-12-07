@@ -1,0 +1,4 @@
+[
+  {"kind":"feature","note":"把验收过的改动交给 ship-release，它会选定版本，同步 README、更新日志和 GitHub Release 的中文说明。"},
+  {"kind":"feature","note":"下载版包含完整技能和发版脚本；每次发行附带 SHA-256 校验文件，发布前会回下载核对。"}
+]
