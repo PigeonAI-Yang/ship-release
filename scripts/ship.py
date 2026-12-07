@@ -8,7 +8,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from release_notes import START, END, compute, render
+from release_notes import compute, latest_block, render
 
 
 def run(*cmd):
@@ -17,16 +17,6 @@ def run(*cmd):
 
 def get(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
-
-
-def latest_block(raw, notes):
-    a, b = START.encode(), END.encode()
-    if raw.count(a) != 1 or raw.count(b) != 1 or raw.index(a) >= raw.index(b):
-        raise ValueError("README needs exactly one ordered latest-release marker pair")
-    prefix, tail = raw.split(a)
-    old, suffix = tail.split(b)
-    newline = b"\r\n" if old.startswith(b"\r\n") else b"\n"
-    return prefix + a + newline + notes.encode().replace(b"\n", newline) + newline + b + suffix
 
 
 def bundle(folder, config, version, rev):
@@ -128,7 +118,7 @@ def main():
     if version:
         if state:
             # A previous interrupted release must finish before assigning its successor.
-            oldrev = run("git", "log", "-1", "--format=%H", "--", str(statefile))
+            oldrev = run("git", "log", "-1", "--format=%H", "--", statefile.as_posix())
             oldconfig = json.loads(run("git", "show", oldrev + ":.ship-release.json"))
             publish(oldrev, state["version"], state["notes"], oldconfig, repo)
         history = json.loads(run("gh", "release", "list", "-R", repo, "--limit", "100", "--json", "tagName,isLatest"))
@@ -147,7 +137,7 @@ def main():
         rev = run("git", "rev-parse", "HEAD")
     elif state:
         version, notes = state["version"], state["notes"]
-        rev = run("git", "log", "-1", "--format=%H", "--", str(statefile))
+        rev = run("git", "log", "-1", "--format=%H", "--", statefile.as_posix())
         config = json.loads(run("git", "show", rev + ":.ship-release.json"))
     else:
         print("No user-visible changes to release.")

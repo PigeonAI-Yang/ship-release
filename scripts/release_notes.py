@@ -52,6 +52,16 @@ def near_top(text, block):
     return ((m[1] + "\n\n") if m else "") + block + "\n\n" + (text[m.end():] if m else text).lstrip("\n")
 
 
+def latest_block(raw, notes):
+    a, b = START.encode(), END.encode()
+    if raw.count(a) != 1 or raw.count(b) != 1 or raw.index(a) >= raw.index(b):
+        raise ValueError("README needs exactly one ordered latest-release marker pair")
+    prefix, tail = raw.split(a)
+    old, suffix = tail.split(b)
+    newline = b"\r\n" if old.startswith(b"\r\n") else b"\n"
+    return prefix + a + newline + notes.encode().replace(b"\n", newline) + newline + b + suffix
+
+
 def render(text, notes, version, is_readme):
     if is_readme:
         block = START + "\n" + notes + "\n" + END
@@ -96,6 +106,11 @@ def main():
                 if p.is_symlink():
                     raise ValueError("refusing to rewrite symlink: " + str(p))
                 raw = p.read_bytes() if p.exists() else b""
+                if name == "README.md" and (START.encode() in raw or END.encode() in raw or (a.repo / ".ship-release.json").exists()):
+                    updated = latest_block(raw, notes)
+                    if updated != raw:
+                        writes.append((p, updated))
+                    continue
                 bom = b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b""
                 text = raw.decode("utf-8-sig").replace("\r\n", "\n")
                 result = render(text, notes, v, name == "README.md")
